@@ -153,3 +153,10 @@ elif event.type == pygame.KEYUP:
 ```
 Ici on vérifie si le type d'évènement `event.type` est une touche relâchée avec la constante `pygame.KEYUP`.
 Dans ce cas on récupère le nom de la touche via la même instruction précédemment et on la retire de l'ensemble des touches actives contenues dans `Core`.
+
+## Fermer proprement `pygame`
+```python
+pygame.quit()
+```
+Si `pygame.init()` permet de préparer tous les modules, `pygame.quit()` permet de libérer toutes les ressources et fermer correctement les modules liés à `pygame`. Cela permet d'éviter certains problèmes tels que la fenêtre fantôme, le gèle du terminal python, ...
+C'est la manière la plus propre de terminer un programme utilisant `pygame`.
