@@ -44,3 +44,112 @@ Ce ne sont pas des éléments graphiques à part entière, elles permettent aux 
 Il est aussi important de préciser qu'une Surface possède son propre repère orthonormé dont l'origine est toujours en haut à gauche, avec l'axe des abscisses (noté "x") croissant vers la **droite**, et l'axe des ordonnées (noté "y") croissant vers le **bas**.
 
 `screen` stocke donc la `Surface` particulière associée à la fenêtre.
+
+## La boucle de jeu
+Pour maintenir la fenêtre active, il est nécessaire que le programme n'ai pas encore terminé son exécution. Pour cela, on utilise une boucle `while` infinie (ou presque).
+
+### La structure de la boucle
+La boucle de jeu à besoin de plusieurs éléments pour fonctionner comme nous le souhaitons. Détaillons donc ces éléments et leur utilité :
+```python
+# Core loop
+mode = Core(screen)
+clock = pygame.time.Clock()
+running = True
+
+while running:
+
+    ...
+
+    pygame.display.flip()
+    clock.tick(60)
+```
+Commençons par l'initialisations des diverses variables.
+1. `mode` -> c'est une instance de la classe `Core`, elle prends la `Surface` relative à la fenêtre elle-même en paramètre.
+2. `clock` -> C'est une instance de `Clock` issue du module `time` de `pygame`. Elle met à dispositions plusieurs outils en rapport avec le temps.
+3. `running` -> Ce booléen est essentiel, il permet de gérer la fermeture du programme, c'est cette variable qui va nous permettre de terminer cette boucle infinie quand on l'a décidé.
+
+Les deux instructions situées à la fin de la boucle sont caractéristiques d'un projet `pygame`.
+```python
+pygame.display.flip()
+```
+Ici, on met à jour la fenêtre de jeu, en effet, lorsqu'on a redessiné tous les éléments sur la `Surface` de la fenêtre, il faut à nouveau faire le rendu de la surface sur la fenêtre visible par le joueur.
+```python
+clock.tick(60)
+```
+Cette instruction permet de fixer le nombre d'images par secondes. En réalité elle contraint la boucle à respecter un rythme imposé, ce qui permet de s'assurer que tout le monde ai la même expérience peu importe la machine et d'évite que le programme ne soit trop énergivore pour l'ordinateur.
+Ici, le taux de rafraichissement est fixé à 60 fps.
+
+### Mise à jour du système et gestion des évènements
+C'est ce bloc de code qui permet véritablement de gérer les instructions envoyées par le joueur ainsi que la mise à jour du système complet.
+À noter que ce bout de code remplace les points de suspension dans la boucle présentée dans la partie précedente.
+```python
+mode.update()
+mode.display()
+
+for event in pygame.event.get():
+
+    if event.type == pygame.QUIT:
+        running = False
+
+    elif event.type == pygame.KEYDOWN:
+        key = pygame.key.name(event.key)
+        mode.add_input(key)
+
+        if key == "space":
+            mode.change_mode()
+
+    elif event.type == pygame.KEYUP:
+        key = pygame.key.name(event.key)
+        mode.rm_input(key)
+```
+
+Commençons par les instructions de mise à jour du système, elle sont très simples.
+il y a uniquement deux appels à des méthodes de `Core`, la première pour mettre à jour la système, et la deuxième pour dessiner tous les éléments qui doivent l'être.
+```python
+mode.update()
+mode.display()
+```
+
+***
+
+Décryptons ensuite la boucle `for`.
+```python
+for event in pygame.event.get():
+```
+`pygame.event.get()` permet de récupérer tous les évènements (entrées clavier, souris, ...) sous forme d'une liste contenant des instances de `pygame.event.Event`. Les objets `Event` possèdent divers attributs très utiles qui permettent d'obtenir des informations exploitables en python.
+
+***
+
+Voyons le premier cas :
+```python
+if event.type == pygame.QUIT:
+    running = False
+```
+Ici la comparaison se fait entre le type d'évènement `event.type` et la constante `pygame.QUIT` représentant l'action de fermer la fenêtre (crois rouge, alt + F4, ...). Dans ce cas là, on met `running` à `False`, ce qui va permettre de quitter la boucle de jeu et de terminer le programme.
+
+***
+
+Voyons ensuite la comparaison suivante :
+```python
+elif event.type == pygame.KEYDOWN:
+    key = pygame.key.name(event.key)
+    mode.add_input(key)
+
+    if key == "space":
+        mode.change_mode()
+```
+On vérifie cette fois si le type d'évènement `event.type` est une touche du clavier enclenchée avec la constante `pygame.KEYDOWN`.
+Si oui, on récupère le nom de la touche sous forme d'une chaîne de caractères avec `key = pygame.key.name(event.key)`, on finit par ajouter cette chaîne à l'ensemble des touche actives contenu dans `Core` avec `mode.add_input(key)`.
+
+La condition imbriquée permet un changement de mode (menu, en jeu) primitif via la touche espace.
+
+***
+
+Et enfin, le dernier cas :
+```python
+elif event.type == pygame.KEYUP:
+     key = pygame.key.name(event.key)
+     mode.rm_input(key)
+```
+Ici on vérifie si le type d'évènement `event.type` est une touche relâchée avec la constante `pygame.KEYUP`.
+Dans ce cas on récupère le nom de la touche via la même instruction précédemment et on la retire de l'ensemble des touches actives contenues dans `Core`.
