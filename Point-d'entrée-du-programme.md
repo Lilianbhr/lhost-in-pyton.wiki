@@ -1,6 +1,6 @@
 # Le fichier `main.py`
 L'ensemble des fichiers de code à proprement parler sont stockés dans le dossier `src`.
-Ce dossier contient lui même deux sous dossiers (`graphics `et `interfaces`) ainsi que deux fichiers python.
+Ce dossier contient lui même deux sous dossiers (`graphics` et `interfaces`) ainsi que deux fichiers python.
 Ici, nous détaillerons l'ensemble du fichier `src/main.py` qui constitue le point d'entrée du programme. Il est le seul à produire un résultat lorsqu'on l'exécute, tous les autres fichiers ne sont que des définitions de classes ou des répertoires de constantes.
 
 ## Importations et initialisation des modules
@@ -131,7 +131,7 @@ Ici la comparaison se fait entre le type d'évènement `event.type` et la consta
 
 Voyons ensuite la comparaison suivante :
 ```python
-elif event.type == pygame.KEYDOWN:
+if event.type == pygame.KEYDOWN:
     key = pygame.key.name(event.key)
     mode.add_input(key)
 
@@ -147,7 +147,7 @@ La condition imbriquée permet un changement de mode (menu, en jeu) primitif via
 
 Et enfin, le dernier cas :
 ```python
-elif event.type == pygame.KEYUP:
+if event.type == pygame.KEYUP:
      key = pygame.key.name(event.key)
      mode.rm_input(key)
 ```
