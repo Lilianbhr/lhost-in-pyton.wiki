@@ -1,0 +1,1 @@
+TODO: expliquer la classe mère `Interfaces` et le fonctionnement de la machine à état
