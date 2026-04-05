@@ -160,3 +160,6 @@ pygame.quit()
 ```
 Si `pygame.init()` permet de préparer tous les modules, `pygame.quit()` permet de libérer toutes les ressources et fermer correctement les modules liés à `pygame`. Cela permet d'éviter certains problèmes tels que la fenêtre fantôme, le gèle du terminal python, ...
 C'est la manière la plus propre de terminer un programme utilisant `pygame`.
+
+
+Suivant : [lier le joueur au système](https://github.com/Lilianbhr/lhost-in-pyton/wiki/Lier-le-joueur-au-syst%C3%A8me)
