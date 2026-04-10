@@ -71,3 +71,96 @@ On lui spécifie plusieurs informations, le texte (ici le nom de l'interface), l
 
 Pour le moment, elle ne possède que la méthode `display()`, n'ayant pas besoin de se mettre à jour.
 cette méthode est très simple, elle affiche le nom de l'`Interface` en haut à gauche sur une `Surface` donnée en paramètre.
+
+## `Game`
+C'est ici que nous allons détailler la structure des différents éléments du jeu et comment ils interagissent entre eux.
+Voilà donc la classe `Game` issue de `src/interfaces/game.py`.
+
+### importations
+on réalise quatre importations différentes.
+
+`pygame` -> pour accéder au type `Surface`.
+
+`Interface` -> pour la structure de la classe
+
+`MapManager` -> qui s'occupe de gérer la map
+
+`Player` -> qui est un objet directement contrôlé par le joueur, il gère les déplacements, le collisions, l'affichage sur une `Surface` etc...
+
+```python
+import pygame
+from interfaces.interface import Interface
+from graphics.mapManager import MapManager
+from graphics.sprite import Player
+```
+
+### Le constructeur
+La classe respecte à la lettre la structure donnée par `Interface`.
+```python
+class Game(Interface):
+    """
+    Le gestionnaire de jeu, il contient la map, le joueur etc...
+    """
+    def __init__(self, screen_size: tuple[int, int]):
+        super().__init__()
+        self.nom = "game"
+        self.screen_size = screen_size
+
+        # Map + Joueur
+        self.map_manager = MapManager(self.screen_size)
+        self.player = Player()
+
+        # Ajout du joueur aux éléments visibles par l'utilisateur
+        self.player.rect.topleft = self.map_manager.get_spawn_point()
+        self.map_manager.group.add(self.player)
+        self.map_manager.focus(self.player.rect.center)
+
+    def update(self, inputs: set):
+        pass
+
+    def display(self, surface: pygame.Surface):
+        pass
+```
+
+**détail des attributs :**
+`self.nom` -> contient le nom de l'interface, permet de simplifier le travail à `Core`.
+
+`self.screen_size` -> la taille de la fenêtre, c'est un tuple de deux entiers naturels.
+
+`self.map_manager` -> gestionnaire de map (détaillé sur une autre page de ce wiki)
+
+`self.player` -> le personnage controllé par le joueur (détaillé sur une autre page de ce wiki)
+
+Les opérations qui suivent sont indispensables.
+En premier, on reset la position du joueur sur le point d'apparition de la carte.
+Ensuite, on ajoute le joueur au groupe des éléments qui seront affichés (détaille sur une autre page de ce wiki)
+Et pour finir, on recentre la caméra sur le joueur.
+
+### `update()`
+C'est cette méthode qui permet de mettre à jour tous les éléments du jeu à chaque tour de boucle.
+On commence par mettre le joueur à jour en appelant sa propre méthode `update()`.
+Il se chargera de réaliser le déplacement à l'aide des touches actives ainsi que de vérifier les collisions éventuelles.
+```python
+self.player.update(
+        inputs,
+        self.map_manager.get_map_size(),
+        self.map_manager.walls
+)
+```
+
+On vérifie ensuite la nécessité de changer de carte.
+On parcours tous les portails de la carte active, et si le joueur est rentré en contact avec l'un d'eux, on change la carte active. et comme on a reset le groupe des éléments visibles, on réajoute le joueur.
+On place ensuite le joueur sur le nouveau point d'apparition de la carte
+Et comme on a reset le groupe des éléments visibles, on y réajoute le joueur.
+```python
+# Vérification qu'un portail à été franchi
+for portal in self.map_manager.portals:
+    if self.player.rect.colliderect(portal[0]):
+        self.map_manager.change_map(portal[1])
+        self.player.rect.topleft = self.map_manager.get_spawn_point()
+        self.map_manager.group.add(self.player)
+```
+Et on finit par recentrer la caméra sur le joueur.
+```python
+self.map_manager.focus(self.player.rect.center)
+```
