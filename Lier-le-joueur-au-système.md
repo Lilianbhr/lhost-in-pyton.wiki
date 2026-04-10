@@ -97,3 +97,6 @@ def display(self):
     self.screen.fill((255, 255, 255))
     self.current_mode.display(self.screen)
 ```
+
+
+Suivant : [comprendre les interfaces](https://github.com/Lilianbhr/lhost-in-pyton/wiki/Comprendre-les-interfaces)
