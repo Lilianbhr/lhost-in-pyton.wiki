@@ -1,0 +1,1 @@
+TODO: expliquer map manager et les fichiers tmx
