@@ -164,3 +164,10 @@ Et on finit par recentrer la caméra sur le joueur.
 ```python
 self.map_manager.focus(self.player.rect.center)
 ```
+
+### `display()`
+La méthode se contente de demander au gestionnaire de carte d'afficher le contenu sur une surface donnée.
+```python
+def display(self, surface: pygame.Surface):
+    self.map_manager.display(surface)
+```
