@@ -57,3 +57,29 @@ def draw(self, screen: pygame.Surface):
 ```
 
 Cette méthode se charge uniquement de rendre une image sur une `Surface` passée en paramètre. On utilise `blit()` qui prend normalement l'objet et sa position sous forme de tuple en paramètre. Ici, on lui fournit `image` (la `Surface` jaune) et `rect`, qui est pourtant un rectangle. Et oui, il est possible de donner un rectangle en paramètre, `blit()` se charge de le reconnaître et d'accéder à la position.
+
+### calcul des collisions
+```python
+def collision(self, walls: list, movement: pygame.Vector2, axis: str):
+    for wall in walls:
+        if self.rect.colliderect(wall):
+
+            if axis == "x":
+                if movement.x < 0:
+                    self.rect.x = wall.right
+                elif movement.x > 0:
+                    self.rect.right = wall.x
+
+            elif axis == "y":
+                if movement.y < 0:
+                    self.rect.y = wall.bottom
+                elif movement.y > 0:
+                    self.rect.bottom = wall.y
+```
+Cette méthode prends plusieurs paramètres, `walls` est donc une liste de rectangles `pygame` (`Rect`) qui représente les zones infranchissables sur la carte (murs, rivière, ...), `movement` est le déplacement réalisé par le joueur sous forme d'un vecteur, et `axis` est l'axe sur lequel on réalise la vérification ("x" ou "y").
+
+Pour chaque rectangle dans la liste, on vérifie s'il est entré en collision avec le joueur à l'aide de `self.rect.colliderect(wall)`. Cette méthode se charge de vérifier l'éventuelle collision entre le rectangle sur lequel elle est appliqué et un autre rectangle passé en paramètre. S'il y a effectivement collision, on vérifie sur quel axe on doit rectifier la position. Cette logique de procéder sur un axe précis à la fois permet de lisser les déplacement le long des murs et de ne pas bloquer le joueur sur toutes les directions si on tente de rentrer dans le mur.
+
+Pour l'axe `x`, on vérifie si le déplacement horizontal (`movement.x`) est négatif (dans ce cas le joueur se déplace vers la gauche) ou positif (dans ce cas le joueur se déplace vers la droite), si le déplacement est nul, on ne fait rien. On corrige ensuite la position, si le déplacement était dirigé vers la gauche (`movement.x < 0`) on colle `rect` (qui représente la position) à droite du rectangle, idem pour quand le joueur va vers la droite, mais en inversant les direction.
+
+On procède de manière similaire pour l'axe `y`.
