@@ -171,3 +171,5 @@ La méthode se contente de demander au gestionnaire de carte d'afficher le conte
 def display(self, surface: pygame.Surface):
     self.map_manager.display(surface)
 ```
+
+suivant : [gérer le joueur](https://github.com/Lilianbhr/lhost-in-pyton/wiki/Gérer-le-joueur)
