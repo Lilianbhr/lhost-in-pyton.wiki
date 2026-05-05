@@ -83,3 +83,35 @@ Pour chaque rectangle dans la liste, on vérifie s'il est entré en collision av
 Pour l'axe `x`, on vérifie si le déplacement horizontal (`movement.x`) est négatif (dans ce cas le joueur se déplace vers la gauche) ou positif (dans ce cas le joueur se déplace vers la droite), si le déplacement est nul, on ne fait rien. On corrige ensuite la position, si le déplacement était dirigé vers la gauche (`movement.x < 0`) on colle `rect` (qui représente la position) à droite du rectangle, idem pour quand le joueur va vers la droite, mais en inversant les direction.
 
 On procède de manière similaire pour l'axe `y`.
+
+### mise à jour du joueur
+Pour mettre à jour le joueur à chaque tour de boucle, on utilise sa méthode `update()`. Celle-ci est structurée comme suit :
+```python
+def update(self, active_inputs: set, screen_size: tuple, walls: list):
+    pass
+
+    # récupération de la direction
+    # déplacement et collisions
+    # empêcher le joueur de sortir de la carte
+```
+
+***
+
+On commence par récupérer la direction du mouvement à appliquer. Le mouvement est basé sur une somme de vecteurs, cela permet une gestion efficace de déplacements multidirectionnels notamment sur les diagonales.
+```python
+final_direction = pygame.math.Vector2(0, 0)
+
+# Récupération des forces actives
+for key in self.directions.keys():
+    if key in active_inputs:
+        final_direction.x += self.directions[key].x
+        final_direction.y += self.directions[key].y
+
+# Normalisation
+if final_direction.xy != (0, 0):
+    final_direction = final_direction.normalize()
+```
+On commence par initialiser un vecteur nul avec `pygame.math.Vector2(0, 0)`, cela nous permettra d'ajouter tous les autres vecteurs de déplacement pour en obtenir un unique.
+On cherche ensuite parmi toutes les touches actives si certaines correspondent aux directions déterminées dans le constructeur.
+Si une touche respecte ces critères, on récupère le vecteur de déplacement associé et on l'ajoute au vecteur de déplacement global.
+On normalise (ramener à une norme de taille 1) ensuite le vecteur de direction finale pour garder uniquement l'information de la direction, l'information associée à la norme étant stockée dans une variable à part (`self.speed`), pour cette opération, on s'assure que le vecteur direction n'est pas nul, pour éviter une division par 0.
