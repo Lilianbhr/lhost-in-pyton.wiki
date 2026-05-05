@@ -116,3 +116,37 @@ On cherche ensuite parmi toutes les touches actives si certaines correspondent a
 Si une touche respecte ces critères, on récupère le vecteur de déplacement associé et on l'ajoute au vecteur de déplacement global.
 
 On normalise (ramener à une norme de taille 1) ensuite le vecteur de direction finale pour garder uniquement l'information de la direction, l'information associée à la norme étant stockée dans une variable à part (`self.speed`), pour cette opération, on s'assure que le vecteur direction n'est pas nul, pour éviter une division par 0.
+
+***
+
+On vérifie ensuite les éventuelles collisions avec les murs de la carte.
+```python
+self.rect.x += final_direction.x * self.speed
+self.collision(walls, final_direction, "x")
+
+self.rect.y += final_direction.y * self.speed
+self.collision(walls, final_direction, "y")
+```
+Pour chaque axe, on réalise le déplacement, puis on vérifie la collision à l'aide de la méthode étudiée précédement.
+
+***
+
+Et pour finir, on empêche le joueur de sortir de la carte.
+```python
+# gauche
+if self.rect.x < 0:
+    self.rect.x = 0
+
+# droite
+elif self.rect.right > screen_size[0]:
+    self.rect.right = screen_size[0]
+
+# haut
+if self.rect.y < 0:
+    self.rect.y = 0
+
+# bas
+elif self.rect.bottom > screen_size[1]:
+    self.rect.bottom = screen_size[1]
+```
+On réalise une simple comparaison entre la position du joueur et les limites de la carte, et on replace le joueur correctement si besoin.
