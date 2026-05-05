@@ -114,4 +114,5 @@ if final_direction.xy != (0, 0):
 On commence par initialiser un vecteur nul avec `pygame.math.Vector2(0, 0)`, cela nous permettra d'ajouter tous les autres vecteurs de déplacement pour en obtenir un unique.
 On cherche ensuite parmi toutes les touches actives si certaines correspondent aux directions déterminées dans le constructeur.
 Si une touche respecte ces critères, on récupère le vecteur de déplacement associé et on l'ajoute au vecteur de déplacement global.
+
 On normalise (ramener à une norme de taille 1) ensuite le vecteur de direction finale pour garder uniquement l'information de la direction, l'information associée à la norme étant stockée dans une variable à part (`self.speed`), pour cette opération, on s'assure que le vecteur direction n'est pas nul, pour éviter une division par 0.
